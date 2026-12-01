@@ -4,10 +4,18 @@ use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CourseController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RoomController;
+
+
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/rooms/closed', [RoomController::class, 'closed'])->name('rooms.closed');
+    Route::middleware('can:manage-groups')->group(function () {
+    Route::patch('/rooms/{room}/close', [RoomController::class, 'close'])->name('rooms.close');
+    Route::patch('/rooms/{room}/reopen', [RoomController::class, 'reopen'])->name('rooms.reopen');
+});
     Route::get('dashboard', CalendarController::class)->name('dashboard');
 
     Route::resource('courses', CourseController::class)->except(['index', 'show']);
